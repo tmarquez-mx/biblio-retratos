@@ -1,0 +1,97 @@
+function quantity(n,one,many=one+"s") {
+  return n+" "+(n===1?one:many);
+}
+function draw(canvas,rows,mode,title,count,{background="white",content="all",svg=null}={}) {
+  const c=canvas.getContext("2d");
+  const palette=["#121212","#888888","#393939","#b7b7b7","#545454","#a0a0a0","#6b6b6b","#d3d3d3"];
+  function rect(x,y,w,h){
+    c.fillRect(x,y,w,h);
+    svg?.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c.fillStyle}"/>`);
+  }
+  if(background!=="transparent"){c.fillStyle=background;rect(0,0,1200,590);}
+  const shapes=content==="art" && mode!==1;
+  c.textBaseline="middle";
+  function label(text,x,y,size=23,color="#161616",width=1100) {
+    if(shapes)return;
+    c.font=size+"px system-ui";
+    c.fillStyle=color;
+    c.fillText(text,x,y,width);
+    if(svg){
+      const fit=c.measureText(text).width>width?` textLength="${width}" lengthAdjust="spacingAndGlyphs"`:"";
+      const safe=String(text).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+      svg.push(`<text x="${x}" y="${y}" font-family="system-ui, sans-serif" font-size="${size}" fill="${color}" dominant-baseline="central"${fit}>${safe}</text>`);
+    }
+  }
+  if(content==="all")label(title,24,39,32);
+  if(content==="all")label(quantity(count,"referencia"),925,39,23,"#505050",245);
+  let shown=0;
+  if(mode===0) {
+    for(const [name,n] of rows.slice(0,10)) {
+      const y=105+shown*45,w=620*n/rows[0][1];
+      label(name,24,y,23,"#151515",390);
+      c.fillStyle=shown?"#464646":"#080808";
+      rect(435,y-13,Math.max(2,w),26);
+      label(n,450+w,y,22);
+      shown++;
+    }
+  } else if(mode===1) {
+    const boxes=[];
+    for(const [name,n] of rows.slice(0,100)) {
+      let size=19+60*Math.sqrt(n/rows[0][1]);
+      c.font=size+"px system-ui";
+      const w=Math.min(900,c.measureText(name).width)+12,h=size*1.24;
+      for(let k=0;k<4500;k++) {
+        const x=600+Math.cos(k*.19)*k*.16,y=308+Math.sin(k*.19)*k*.08;
+        if(x-w/2<12 || x+w/2>1188 || y-h/2<74 || y+h/2>543) continue;
+        if(boxes.some(b=>Math.abs(b.x-x)*2<w+b.w && Math.abs(b.y-y)*2<h+b.h)) continue;
+        boxes.push({x,y,w,h});
+        label(name,x-w/2+6,y,size,palette[shown++%8],w-12);
+        break;
+      }
+    }
+  } else if(mode===2) {
+    const total=rows.reduce((s,r)=>s+r[1],0);
+    const list=rows.slice(0,8);
+    if(rows.length>8) list.push(["Resto de valores",total-list.reduce((s,r)=>s+r[1],0)]);
+    let angle=-Math.PI/2;
+    list.forEach(([name,n],i)=>{
+      const end=angle+n/total*2*Math.PI;
+      c.fillStyle=palette[i]||"#777777";
+      const cx=shapes?600:280;
+      c.beginPath();c.moveTo(cx,310);c.arc(cx,310,217,angle,end);c.closePath();c.fill();
+      if(background==="white"){c.strokeStyle="white";c.lineWidth=2;c.stroke();}
+      if(svg){
+        const point=a=>(cx+217*Math.cos(a))+" "+(310+217*Math.sin(a));
+        const shape=list.length===1?`circle cx="${cx}" cy="310" r="217"`:
+          `path d="M${cx} 310 L${point(angle)} A217 217 0 ${end-angle>Math.PI?1:0} 1 ${point(end)} Z"`;
+        svg.push(`<${shape} fill="${c.fillStyle}" stroke="${background==="white"?"white":"none"}" stroke-width="2"/>`);
+      }
+      if(!shapes)rect(560,111+i*46,22,22);
+      label(name,600,122+i*46,22,"#161616",408);
+      label((100*n/total).toFixed(1)+" %",1040,122+i*46);
+      angle=end;
+    });
+    shown=Math.min(rows.length,8);
+  } else {
+    const ordered=[...rows].sort((a,b)=>a[0]-b[0]);
+    const first=+ordered[0][0],last=+ordered.at(-1)[0],max=rows[0][1];
+    const X=y=>first===last?600:100+1010*(y-first)/(last-first);
+    for(const n of new Set([0,Math.round(max/2),max])) {
+      const y=475-375*n/max;
+      c.fillStyle="#dddddd"; if(!shapes)rect(90,y,1040,2); label(n,8,y,20,"#161616",75);
+    }
+    const ticks=Math.min(10,last-first);
+    for(let i=0;i<=ticks;i++) {
+      const year=first+Math.round((last-first)*i/(ticks||1));
+      label(year,X(year)-22,511,21);
+    }
+    for(const [year,n] of ordered) {
+      const w=Math.min(42,Math.max(2,820/(last-first+1)));
+      c.fillStyle="#171717"; rect(X(year)-w/2,475-375*n/max,w,375*n/max);
+    }
+    shown=rows.length;
+  }
+  const note=mode===2?"Porcentaje de menciones"+(rows.length>8?" · 8 valores y resto":""):
+    shown+" de "+quantity(rows.length,"valor","valores");
+  if(content==="all")label("Biblio-retratos    /    "+note,24,563,20,"#525252");
+}

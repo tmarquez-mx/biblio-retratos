@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta charset="utf-8"/>
+<title>Biblio-retratos</title>
+<link rel="stylesheet" href="archivo.css?v=audit1"/>
+</head>
+<body>
+<header><img src="logo-br.png" width="65" height="65" alt=""/><div><h1>Biblio-retratos</h1><small>Visualizando identidades académicas</small></div>
+<span id="library"></span><button id="refresh">Actualizar biblioteca</button><button id="guideBtn" aria-controls="guide" aria-expanded="false">Guía rápida</button></header>
+<section id="guide" hidden="hidden" aria-labelledby="guideTitle">
+<div class="row"><h2 id="guideTitle">Tu primer biblio-retrato</h2><button id="closeGuide">Cerrar guía</button></div>
+<p>Prueba con una pregunta concreta. ¿Qué autores incorporaste a tu biblioteca durante el doctorado?</p>
+<ol>
+<li><h3>Delimita la consulta</h3><p>Elige colecciones y escribe los años de inicio y fin. Deja los filtros vacíos para usar toda la biblioteca. Las fechas indican cuándo añadiste las obras a Zotero.</p><button data-go="collectionLabel">Ir a colecciones</button></li>
+<li><h3>Explora las autorías</h3><p>En <b>Campo de análisis</b>, elige <b>Autoría</b>. Puedes agrupar nombres equivalentes o excluirlos sin cambiar Zotero. En <b>Tipo de gráfica</b>, prueba la nube de palabras.</p><button data-go="field-toggle">Elegir campo</button></li>
+<li><h3>Compón el retrato</h3><p>Abre el compositor, elige una foto y selecciona <b>Retrato tipográfico</b>. En <b>Capas</b>, elige qué va al frente y ajusta cada capa por separado. En los retratos hechos de letras, activa <b>Incluir foto original</b> para combinar ambos efectos. Si el recorte pierde detalles, desactiva <b>Quitar fondo automáticamente</b>.</p><button data-go="choose">Ir al compositor</button></li>
+<li><h3>Guarda tu obra</h3><p>Usa <b>Guardar retrato PNG</b> para elegir una carpeta. Para volver a editar la obra con su foto, marca <b>Conservar la foto para editar el proyecto</b> en la galería. En <b>Mi galería → Demostración</b> puedes probar nueve composiciones con tu consulta. En <b>Mis obras</b>, pulsa <b>+ Guardar composición</b> y nombra la obra para conservarla con su ficha. Para descargarlo después, pulsa <b>Bajar</b> junto a <b>Ver</b>.</p><button data-go="shelf">Abrir mi galería</button></li>
+</ol>
+<details><summary>Mover, girar y deshacer</summary><p>Selecciona <b>Foto</b> o <b>Texto</b> sobre el lienzo y arrastra. Usa las esquinas para cambiar el tamaño y ↻ para girar. <b>Ampliar</b> ocupa la ventana y Esc vuelve al compositor. Los cambios de encuadre se pueden deshacer hasta que cambies o quites la foto.</p></details>
+<details><summary>Exportar sin fondo</summary><p>Para usar la gráfica en otro programa, pulsa <b>Guardar gráfica…</b>, elige <b>Fondo → Transparente</b> y guarda en PNG o SVG. Para el retrato usa <b>Lienzo y fondo</b>. En <b>Opciones de exportación</b> puedes guardar solo la fotografía o el texto y la gráfica.</p></details>
+<details><summary>Reflexionar, exponer y animar</summary><p>En <b>Ficha interpretativa</b> puedes responder preguntas sobre tus datos y exportar la ficha. En <b>Mi galería → Exposiciones</b>, añade obras guardadas, ordénalas y escribe un texto curatorial. Usa <b>Presentar</b> o guarda un catálogo. Para animar, agrupa por años u otros periodos y elige <b>Crear secuencia por periodos → Animar trayectoria</b> bajo el compositor.</p></details>
+<details><summary>Recorrer la galería y comparar dos obras</summary><p>Abre una miniatura para ver el original con su ficha. Usa las flechas del teclado para pasar a otra obra y Esc para volver. En la galería, marca dos obras y pulsa <b>Comparar</b>. El blanco y negro de las miniaturas no modifica los archivos.</p></details>
+<details><summary>Comparar etapas y documentar la consulta</summary><p>En <b>Agrupar por</b>, elige años o décadas. Selecciona un periodo, abre <b>Comparar consultas</b> y pulsa <b>Fijar consulta A</b>. Cambia de periodo para ver B. En <b>Ficha interpretativa</b>, revisa los registros incompletos, escribe una reflexión y exporta el texto.</p></details>
+<details><summary>¿Qué hago si no hay resultados?</summary><p>Revisa el rango de años, las exclusiones y la frecuencia mínima. <b>Limpiar filtros</b> restablece también las agrupaciones de nombres. Si cambiaste de biblioteca en Zotero, pulsa <b>Actualizar biblioteca</b>.</p></details>
+</section>
+<nav class="row" aria-label="Exploración"><button id="resultsBtn" aria-controls="results" aria-expanded="true">Visualización</button><button id="compareBtn">Comparar consultas</button><button id="cardBtn">Ficha interpretativa</button><button id="shelfBtn">Mi galería</button></nav>
+<div id="status" role="status">Leyendo la biblioteca local…</div>
+<div class="layout" id="workspace" hidden="hidden">
+<aside>
+<h2>Consulta</h2>
+<p>Sin filtros se incluyen todas las referencias.</p>
+<details><summary id="typeLabel">Tipos de elemento</summary><div id="types"></div></details>
+<details><summary id="collectionLabel">Colecciones</summary>
+<input id="search" type="search" placeholder="Buscar colección" aria-label="Buscar colección"/>
+<div id="collections"></div>
+<label><input id="nested" type="checkbox" checked="checked"/> Incluir subcolecciones</label></details>
+<h3>Fecha de adición</h3>
+<div class="range"><label>Desde<input id="from" type="number" min="1" max="9999" placeholder="Inicio"/></label>
+<label>Hasta<input id="to" type="number" min="1" max="9999" placeholder="Fin"/></label></div>
+<label>Agrupar por<select id="step"><option value="0">Todo el periodo</option><option value="1">Años</option><option value="5">Lustros</option><option value="10">Décadas</option><option value="-1">Cada N años</option></select></label>
+<label id="custom" hidden="hidden">Número de años<input type="number" id="years" value="3" min="1" max="9999"/></label>
+<button id="reset">Limpiar filtros</button>
+<p>La fecha de adición registra cuándo llegó la obra a Zotero. Puede corresponder a una importación masiva.</p>
+</aside>
+<main>
+<div id="queryBar">
+<div class="row"><label>Campo de análisis<select id="field"></select></label>
+<label>Periodo de adición<select id="period"></select></label>
+<button id="csv">Exportar CSV</button></div>
+<details id="clean">
+<summary>Depurar datos y agrupar variantes</summary>
+<p>Los cambios afectan solo esta consulta. Zotero permite guardar tanto instituciones como personas en un solo campo. Revisa los nombres antes de excluirlos.</p>
+<div class="checks">
+<label><input type="checkbox" id="skipSingle"/> Omitir nombres de un campo (posibles instituciones)</label>
+<label><input type="checkbox" id="skipPersonal"/> Omitir nombres con campos separados</label>
+<label><input type="checkbox" id="manual"/> Omitir etiquetas automáticas</label>
+<label>Frecuencia mínima por periodo<input type="number" id="minimum" min="1" step="1" value="1"/></label></div>
+<div class="row"><label>Agrupar variantes de<select id="kind"><option value="author">Autoría</option><option value="tag">Palabras clave</option></select></label>
+<label>Buscar variantes<input id="findVariant" type="search"/></label></div>
+<p id="variantMatches" role="status"></p><div id="variants"></div>
+<button id="variantsMore" aria-controls="variants" hidden="hidden">Mostrar más variantes</button>
+<div class="row"><label>Nombre común<input id="canonical" placeholder="Escribe el nombre que se mostrará"/></label><button id="merge">Agrupar marcados</button></div>
+<p id="mergeStatus" role="status"></p><div id="rules"></div>
+</details>
+<details id="authorFilter" hidden="hidden">
+<summary id="authorSummary">Excluir autores</summary>
+<p>Marca los nombres que quieras omitir en todos los periodos de Autoría. Las obras y sus demás coautores se conservan.</p>
+<div class="row">
+<input type="search" id="authorSearch" aria-label="Buscar autor" placeholder="Buscar por nombre o apellido"/>
+<label><input type="checkbox" id="onlyExcluded"/> Solo excluidos</label>
+<button id="restoreAuthors">Incluir a todos</button>
+</div>
+<p>Frecuencias de todos los periodos de la consulta.</p>
+<p id="authorMatches" role="status"></p>
+<div id="authors"></div><button id="authorsMore" aria-controls="authors" hidden="hidden">Mostrar más nombres</button>
+</details>
+</div>
+<p id="stats"></p>
+
+<section id="compare" hidden="hidden"><h2>Trayectorias</h2>
+<p>Fija una consulta A y cambia el periodo, la colección o los filtros para formar B. Se comparan las frecuencias visibles. Un valor oculto por un filtro cuenta como cero.</p>
+<div class="row"><button id="pin">Fijar consulta A</button><button id="unpin">Quitar A</button></div>
+<p id="diffInfo"></p><div class="scroll"><table><thead><tr><th>Valor</th><th>A</th><th>B</th><th>Cambio en puntos porcentuales</th></tr></thead><tbody id="diff"></tbody></table></div>
+<p id="moreDiff"></p><button id="nextDiff">Ver más</button></section>
+<section id="card" hidden="hidden"><h2>Ficha interpretativa</h2>
+<pre id="record"></pre>
+<details><summary id="incompleteLabel">Registros incompletos</summary><div id="incomplete"></div></details>
+<h3>Autorretrato intelectual</h3>
+<p>Estas preguntas parten de tu consulta. Elige una para incorporarla a tu reflexión.</p>
+<div id="prompts"></div>
+<label>Mi reflexión<textarea id="reflection" rows="4" placeholder="¿Qué cambió en mis referentes? ¿Qué no se ve en estos datos?"></textarea></label>
+<button id="saveCard">Exportar ficha TXT</button></section>
+<section id="shelf" hidden="hidden">
+<div class="row" id="galleryHead"><h2>Mi galería <sup id="workCount"></sup></h2>
+<div class="row" id="rooms"><button id="personalBtn" aria-pressed="true">Mis obras</button><button id="showsBtn" aria-pressed="false">Exposiciones</button><button id="demoBtn" aria-pressed="false">Demostración</button></div>
+<button id="saveDialog" aria-controls="saveBox" aria-expanded="false">+ Guardar composición</button></div>
+<div id="saveBox" hidden="hidden">
+<p>En este perfil se guardan la imagen final, las frecuencias, la ficha y los ajustes. Quien tenga acceso al perfil podrá consultarlos.</p>
+<label id="projectLabel"><input type="checkbox" id="withPhoto" aria-describedby="projectHelp"/> Conservar la foto para editar el proyecto</label><p id="projectHelp">Solo al guardar el retrato. Incluye una copia sin recortar de hasta 2600 px en este perfil. Cada versión se guarda por separado.</p>
+<div class="row"><label>Nombre de la composición<input id="workName" maxlength="120"/></label>
+<button id="keepPlot">Guardar gráfica</button><button id="keepPortrait">Guardar retrato</button></div></div>
+<p id="shelfStatus" role="status"></p>
+<section id="shows" hidden="hidden">
+<div class="row"><label>Exposición<select id="showChoice"><option value="">Nueva exposición</option></select></label>
+<button id="newShow">Nueva</button><button id="deleteShow">Eliminar exposición</button></div>
+<label>Título<input id="showTitle" maxlength="100" placeholder="Las lecturas que nos constituyen"/></label>
+<label>Texto curatorial<textarea id="showText" rows="3" maxlength="1200" placeholder="¿Qué une a estas obras?"></textarea></label>
+<div class="row"><button id="saveShow">Guardar exposición</button><button id="present">Presentar</button><button id="catalog">Catálogo PDF</button></div>
+<p id="showStatus" role="status"></p>
+<div id="curation"><div><h3>Orden de exposición</h3><ol id="sequence"></ol></div>
+<div><h3>Obras disponibles</h3><div id="available"></div></div></div>
+</section>
+<dialog id="projection" aria-label="Exposición">
+<div id="slide"><img id="slideImage" alt=""/><div><h2 id="slideTitle"></h2><p id="slideText"></p></div></div>
+<div class="row"><button id="showPrev">← Anterior</button><span id="slidePos"></span><button id="showNext">Siguiente →</button><button id="exitShow">Salir</button></div>
+</dialog>
+<section id="demoRoom" hidden="hidden" aria-label="Demostración">
+<p>Ciencias sociales y humanidades en América Latina. Nueve composiciones de BR con seis personajes ficticios creados con IA y lecturas latinoamericanas. Elige una obra para probarla con tu biblioteca.</p>
+<div id="demoGrid" class="works"></div>
+<div id="demoView" hidden="hidden">
+<div class="row"><button id="demoBack">← Volver a la serie</button><button id="demoPrev">← Anterior</button><span id="demoIndex"></span><button id="demoNext">Siguiente →</button></div>
+<article><img id="demoArt" alt=""/><div><h3 id="demoTitle"></h3><p id="demoProfile"></p><p id="demoRecipe"></p><button id="tryDemo">Probar con mi biblioteca</button><p id="demoNote"></p></div></article>
+</div></section>
+<div id="wall">
+<div class="row" id="galleryTools">
+<label><input type="checkbox" checked="checked" id="mono"/> Miniaturas en blanco y negro</label>
+<span id="selectionInfo" aria-live="polite">Marca dos obras para comparar</span>
+<button id="compareWorks" disabled="disabled">Comparar</button></div>
+<div id="savedList" class="works"></div></div>
+<div id="viewer" hidden="hidden">
+<div class="row" id="viewerBar"><button id="backWall">← Volver a la galería</button>
+<button id="prevWork">← Anterior</button><span id="position"></span><button id="nextWork">Siguiente →</button></div>
+<div id="pair"></div><div id="pairStats"></div></div></section>
+<section id="results">
+<div class="row"><h2 id="title"></h2>
+<label id="modeLabel">Tipo de gráfica<select id="mode" aria-label="Tipo de gráfica"><option>Barras</option><option>Nube de palabras</option><option>Circular</option><option>Línea de tiempo</option></select>
+</label>
+<button id="png" aria-expanded="false" aria-controls="chartOptions">Guardar gráfica…</button></div>
+<section id="chartOptions" hidden="hidden">
+<div class="row"><label>Formato<select id="chartFormat"><option value="png">PNG</option><option value="svg">SVG editable</option><option value="pdf">PDF para impresión</option></select></label><label>Fondo<select id="chartBg"><option value="white">Blanco</option><option value="transparent">Transparente</option><option value="color">Personalizado</option></select></label><label hidden="hidden" id="chartTintLabel">Color HEX<input id="chartTint" maxlength="7" value="#4F9CA3" placeholder="#4F9CA3"/></label></div><div class="row"><label>Contenido<select id="chartContent"><option value="all">Completa</option><option value="body">Sin encabezado ni pie</option><option value="art">Solo elementos visuales</option></select></label><label>Resolución<select id="chartSize"><option value="1">Estándar</option><option value="1.5">Alta · 1.5×</option><option value="2">Máxima · 2×</option></select></label><button id="saveChart">Guardar archivo…</button></div>
+<p id="chartNote" role="status"></p></section>
+<details id="composer">
+<summary>Crear biblio-retrato con fotografía</summary>
+<p>Elige un JPG, PNG o WebP de hasta 32 MB. La fotografía se procesa en tu equipo.</p>
+<div class="row"><button id="choose">Elegir foto…</button><button id="remove" disabled="disabled">Quitar foto</button></div>
+<div class="row"><label><input type="checkbox" id="autoCut" checked="checked"/> Quitar fondo automáticamente</label>
+<button id="saveCut" hidden="hidden">Guardar recorte PNG</button></div>
+<p id="backgroundStatus" role="status"></p>
+<p id="photoStatus" role="status"></p>
+<div id="tech" hidden="hidden">
+<div class="row"><label>Técnica<select id="technique">
+<option value="classic">Composición clásica</option><option value="type">Retrato tipográfico</option><option value="double">Doble exposición</option><option value="silhouette">Silueta bibliográfica</option><option value="fracture">Retrato fracturado</option><option value="stars">Constelación académica</option><option value="mosaic">Mosaico de títulos</option><option value="rise">Columna ascendente</option><option value="split">Díptico tipográfico</option><option value="rings">Anillos de lectura</option></select></label>
+<label>Tipografía<select id="font"><option value="Georgia">Georgia</option><option value="Arial">Arial</option><option value="monospace">Monoespaciada</option></select></label></div>
+<div class="row"><label>Paleta<select id="palette"><option value="mono">Blanco y negro</option><option value="sea">Turquesa y cobre</option><option value="ink">Tinta</option><option value="berry">Ciruela y oro</option></select></label>
+<label>Orientación del texto<select id="direction"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option><option value="diagonal">Diagonal</option></select></label>
+<label>Densidad<input id="density" type="range" min="1" max="9" value="6"/></label></div>
+<p id="hint"></p></div>
+<div id="studio" hidden="hidden">
+<div id="sheet">
+<div class="row"><button id="undo" disabled="disabled">Deshacer</button><button id="redo" disabled="disabled">Rehacer</button><button id="expand" aria-pressed="false">Ampliar</button></div>
+<div id="tools" class="row"><span>Mover</span><button id="editText" aria-controls="textControls" aria-pressed="false">Texto</button><button id="editPhoto" aria-controls="photoControls" aria-pressed="false">Foto</button><button id="guides" aria-pressed="false">Guías</button></div>
+<div id="stage"><canvas id="portrait" width="1800" height="2250" aria-label="Vista previa del biblio-retrato"></canvas>
+<div id="handles" hidden="hidden"><span data-grip="nw"></span><span data-grip="ne"></span><span data-grip="sw"></span><span data-grip="se"></span><span data-grip="turn" title="Girar">↻</span></div></div>
+<small id="editHint"></small></div>
+<div id="controls">
+<details id="paper"><summary>Lienzo y fondo</summary><label>Formato<select id="paperShape"><option value="4:5">Vertical · 4:5</option><option value="1:1">Cuadrado · 1:1</option><option value="16:9">Horizontal · 16:9</option><option value="9:16">Historia · 9:16</option><option value="A4">A4 vertical</option></select></label><label>Fondo<select id="artBg"><option value="auto">Según la técnica</option><option value="white">Blanco</option><option value="transparent">Transparente</option><option value="color">Personalizado</option></select></label><label hidden="hidden" id="artTintLabel">Color HEX<input id="artTint" maxlength="7" value="#4F9CA3" placeholder="#4F9CA3"/></label></details>
+<strong id="layoutLabel">Composición</strong>
+<div id="gallery"></div>
+<label>Nombre o título<input id="signature" maxlength="80" placeholder="Opcional"/></label>
+<label><input id="legend" type="checkbox" checked="checked"/> Mostrar campo y periodo</label>
+<label id="shortLabel"><input id="short" type="checkbox" checked="checked"/> Solo apellidos</label>
+<label id="detailLabel" hidden="hidden">Definición del rostro<input type="range" min="0" max="100" id="definition" value="80"/></label>
+<section id="layers" aria-labelledby="layersTitle">
+<h3 id="layersTitle">Capas</h3>
+<label>Primer plano<select id="layerOrder"><option value="auto">Según la técnica</option><option value="text">Texto al frente</option><option value="photo">Fotografía al frente</option></select></label>
+<label id="overlayLabel"><input type="checkbox" id="overlayPhoto"/> Incluir foto original</label>
+<details id="textControls"><summary>Texto y gráfica</summary>
+<label>Opacidad<span aria-hidden="true"></span><input type="range" id="textOpacity" min="0" max="100" value="100"/></label>
+<label>Tamaño<span aria-hidden="true"></span><input type="range" id="textZoom" min="25" max="220" value="100"/></label>
+<label>Rotación<span aria-hidden="true"></span><input type="range" id="textRotation" min="-180" max="180" value="0"/></label>
+<label>Horizontal<span aria-hidden="true"></span><input type="range" id="tx" min="-340" max="340" value="0"/></label>
+<label>Vertical<span aria-hidden="true"></span><input type="range" id="ty" min="-205" max="205" value="0"/></label>
+</details>
+<details id="photoControls"><summary>Fotografía</summary>
+<label>Opacidad<span aria-hidden="true"></span><input type="range" id="opacity" min="0" max="100" value="100"/></label>
+<label>Tamaño<span aria-hidden="true"></span><input type="range" id="zoom" min="25" max="220" value="100"/></label>
+<label>Rotación<span aria-hidden="true"></span><input type="range" id="photoRotation" min="-180" max="180" value="0"/></label>
+<label>Horizontal<span aria-hidden="true"></span><input type="range" id="dx" min="-155" max="155" value="0"/></label>
+<label>Vertical<span aria-hidden="true"></span><input type="range" id="dy" min="-100" max="100" value="0"/></label>
+</details>
+<button id="center">Restablecer capas</button>
+</section>
+<details id="output"><summary>Opciones de exportación</summary><label>Exportar<select id="part"><option value="all">Composición completa</option><option value="text">Solo texto y gráfica</option><option value="photo">Solo fotografía</option></select></label><label>Archivo<select id="artFormat"><option value="png">PNG</option><option value="pdf">PDF para impresión</option></select></label><label>Resolución<select id="artSize"><option value="1">Estándar</option><option value="1.5">Alta · 1.5×</option><option value="2">Máxima · 2×</option></select></label><p>Las capas individuales se exportan sin fondo. Para la obra completa, elige el fondo en Lienzo.</p></details>
+<button id="export">Guardar retrato PNG</button>
+<small id="dimensions">1800 × 2250 px</small><p id="exportMsg" role="status"></p><button id="toShelf">Guardar en mi galería…</button>
+</div></div>
+<button id="makeSeries" hidden="hidden">Crear secuencia por periodos</button>
+<div id="series" hidden="hidden"><h3>Secuencia por periodos</h3>
+<div class="row"><button id="previousPage">Anterior</button><span id="pageInfo"></span><button id="nextPage">Siguiente</button><button id="seriesSave">Guardar página PNG</button></div>
+<canvas id="strip"></canvas>
+<details id="timeline"><summary>Animar trayectoria</summary>
+<p>Cada imagen corresponde a un periodo de adición con registros fechados. Las fechas pueden reflejar importaciones.</p>
+<div class="row"><button id="play">Reproducir</button><label>Segundos por periodo<input type="number" id="seconds" min="1" max="10" value="2"/></label>
+<button id="saveGif">Guardar GIF</button><button id="stopGif" hidden="hidden">Cancelar</button></div>
+<p id="filmStatus" role="status"></p><canvas id="frame" hidden="hidden"></canvas></details></div>
+</details>
+<canvas id="plot" width="1200" height="590" aria-label="Gráfica de las frecuencias de la tabla"></canvas>
+<h3 id="caption"></h3>
+<div class="scroll"><table><thead><tr><th id="column"></th><th>Frecuencia</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+</main></div>
+<script defer="defer" src="analysis.js"></script>
+<script defer="defer" src="chart.js"></script>
+<script defer="defer" src="background.js"></script>
+<script defer="defer" src="portrait.js"></script>
+<script defer="defer" src="choices.js"></script>
+<script defer="defer" src="research.js"></script>
+<script defer="defer" src="techniques.js"></script>
+<script defer="defer" src="demo.js"></script>
+<script defer="defer" src="shelf.js"></script>
+<script defer="defer" src="guide.js"></script>
+<script defer="defer" src="output.js"></script>
+<script defer="defer" src="editor.js"></script>
+<script defer="defer" src="curation.js"></script>
+<script defer="defer" src="timeline.js"></script>
+<script defer="defer" src="panel.js"></script>
+</body></html>
