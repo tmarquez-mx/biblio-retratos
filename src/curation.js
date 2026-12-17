@@ -59,7 +59,7 @@ function showOrder(){
 function checkDraft(){
   if(!showDraft)return true;
   const saved=shows[showIndex]||{title:"",text:"",ids:[]};
-  return JSON.stringify(saved)===JSON.stringify(showDraft) || window.confirm("¿Descartar los cambios sin guardar de esta exposición?");
+  return JSON.stringify(saved)===JSON.stringify(showDraft) || bridge.confirmAction("¿Descartar los cambios sin guardar de esta exposición?","Descartar cambios");
 }
 async function openShows(){
   showWall();saveBox(false);shelfMessage("");
@@ -90,7 +90,7 @@ async function storeShow(remove){
   const next=shows.slice();
   let index=showIndex;
   if(remove){
-    if(index<0 || !window.confirm("¿Eliminar esta exposición? Las obras seguirán en la galería."))return;
+    if(index<0 || !bridge.confirmAction("¿Eliminar esta exposición? Las obras seguirán en la galería.","Eliminar exposición"))return;
     next.splice(index,1);index=-1;
   }else{
     if(index<0)index=next.length;

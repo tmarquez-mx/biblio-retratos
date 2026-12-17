@@ -1,0 +1,19 @@
+{
+  "addons": {
+    "biblio-retratos@tmarquez-mx.github.io": {
+      "updates": [
+        {
+          "version": "0.5.2",
+          "update_link": "https://github.com/tmarquez-mx/biblio-retratos/releases/download/zotero-v0.5.2/Biblio-retratos-0.5.2.xpi",
+          "update_hash": "sha256:75b27583e8a0663d7c31e611c1a5b0c2f8e6c2e2392bcd0fd713ad05aa18959b",
+          "applications": {
+            "zotero": {
+              "strict_min_version": "10.0",
+              "strict_max_version": "10.*"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

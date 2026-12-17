@@ -1,9 +1,36 @@
 function quantity(n,one,many=one+"s") {
   return n+" "+(n===1?one:many);
 }
+const units={
+  author:["nombre distinto","nombres distintos"],place:["lugar distinto","lugares distintos"],
+  published:["año distinto","años distintos"],added:["año distinto","años distintos"],
+  tag:["palabra clave distinta","palabras clave distintas"],gap:["intervalo distinto","intervalos distintos"],
+  type:["tipo de elemento","tipos de elemento"]
+};
+
+function periodSummary(g,key){
+  const rows=g.values[key], mentions=rows.reduce((sum,[,n])=>sum+n,0);
+  return [
+    quantity(g.count,"referencia"),
+    quantity(rows.length,...units[key]),
+    quantity(mentions,"ocurrencia visible","ocurrencias visibles"),
+    quantity(g.missing[key],"referencia")+" sin dato en origen"
+  ].join(" · ");
+}
+
 function draw(canvas,rows,mode,title,count,{background="white",content="all",svg=null}={}) {
   const c=canvas.getContext("2d");
-  const palette=["#121212","#888888","#393939","#b7b7b7","#545454","#a0a0a0","#6b6b6b","#d3d3d3"];
+  const palette=["#121212","#4f9ca3","#424242","#bccdcd","#18585e","#969696","#313b3c","#dbdbdb","#666666"];
+  const cloud=["#111111","#21646a","#393939","#595959","#134b51","#666666"];
+  let contrast;
+  if(/^#[0-9a-f]{6}$/i.test(background)){
+    const [r,g,b]=background.slice(1).match(/../g).map(hex=>{
+      const v=parseInt(hex,16)/255;
+      return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+    });
+    const light=.2126*r+.7152*g+.0722*b;
+    if(light<.78)contrast=light<.18?"#ffffff":"#000000";
+  }
   function rect(x,y,w,h){
     c.fillRect(x,y,w,h);
     svg?.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c.fillStyle}"/>`);
@@ -13,6 +40,7 @@ function draw(canvas,rows,mode,title,count,{background="white",content="all",svg
   c.textBaseline="middle";
   function label(text,x,y,size=23,color="#161616",width=1100) {
     if(shapes)return;
+    color=contrast||color;
     c.font=size+"px system-ui";
     c.fillStyle=color;
     c.fillText(text,x,y,width);
@@ -29,7 +57,7 @@ function draw(canvas,rows,mode,title,count,{background="white",content="all",svg
     for(const [name,n] of rows.slice(0,10)) {
       const y=105+shown*45,w=620*n/rows[0][1];
       label(name,24,y,23,"#151515",390);
-      c.fillStyle=shown?"#464646":"#080808";
+      c.fillStyle=contrast||(shown?"#464646":"#080808");
       rect(435,y-13,Math.max(2,w),26);
       label(n,450+w,y,22);
       shown++;
@@ -45,7 +73,7 @@ function draw(canvas,rows,mode,title,count,{background="white",content="all",svg
         if(x-w/2<12 || x+w/2>1188 || y-h/2<74 || y+h/2>543) continue;
         if(boxes.some(b=>Math.abs(b.x-x)*2<w+b.w && Math.abs(b.y-y)*2<h+b.h)) continue;
         boxes.push({x,y,w,h});
-        label(name,x-w/2+6,y,size,palette[shown++%8],w-12);
+        label(name,x-w/2+6,y,size,cloud[shown++%cloud.length],w-12);
         break;
       }
     }
@@ -56,7 +84,7 @@ function draw(canvas,rows,mode,title,count,{background="white",content="all",svg
     let angle=-Math.PI/2;
     list.forEach(([name,n],i)=>{
       const end=angle+n/total*2*Math.PI;
-      c.fillStyle=palette[i]||"#777777";
+      c.fillStyle=palette[i];
       const cx=shapes?600:280;
       c.beginPath();c.moveTo(cx,310);c.arc(cx,310,217,angle,end);c.closePath();c.fill();
       if(background==="white"){c.strokeStyle="white";c.lineWidth=2;c.stroke();}
@@ -87,7 +115,7 @@ function draw(canvas,rows,mode,title,count,{background="white",content="all",svg
     }
     for(const [year,n] of ordered) {
       const w=Math.min(42,Math.max(2,820/(last-first+1)));
-      c.fillStyle="#171717"; rect(X(year)-w/2,475-375*n/max,w,375*n/max);
+      c.fillStyle=contrast||"#171717"; rect(X(year)-w/2,475-375*n/max,w,375*n/max);
     }
     shown=rows.length;
   }

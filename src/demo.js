@@ -72,7 +72,7 @@ async function tryDemo(){
   sheet.src="demo/personas.jpg";
   await sheet.decode();
   if($("shelf").hidden || $("demoView").hidden || demos[demoIndex]!==d || $("tryDemo").disabled)return;
-  if((photo || $("signature").value) && !window.confirm("¿Sustituir la foto y los ajustes del compositor? Las obras guardadas se conservarán."))return;
+  if((photo || $("signature").value) && !bridge.confirmAction("¿Sustituir la foto y los ajustes del compositor? Las obras guardadas se conservarán.","Usar demostración"))return;
   const source=surface(508,508);
   source.getContext("2d").drawImage(sheet,d.cell%3*512+2,Math.floor(d.cell/3)*512+2,508,508,0,0,508,508);
   clearPhoto();

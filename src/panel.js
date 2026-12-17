@@ -98,7 +98,7 @@ async function load() {
   try {
     const next=JSON.parse(await bridge.readLibrary());
     if(data && data.id!==next.id) {
-      if((photo || $("reflection").value.trim()) && !window.confirm("Cambiar de biblioteca quitará la foto y la reflexión actuales. ¿Continuar?")){
+      if((photo || $("reflection").value.trim()) && !bridge.confirmAction("Cambiar de biblioteca quitará la foto y la reflexión actuales. ¿Continuar?","Cambiar biblioteca")){
         $("status").textContent="Se mantiene la biblioteca anterior.";return;
       }
       clearPhoto();
@@ -161,8 +161,8 @@ function render() {
   $("restoreAuthors").disabled=!excludedAuthors.size;
   $("results").hidden=!rows.length;
   $("guide").querySelector('[data-go="choose"]').disabled=!rows.length;
-  $("stats").textContent=g ? quantity(g.count,"referencia")+" en este periodo · "+quantity(rows.length,"valor","valores")+" · "+g.missing[key]+" sin dato · CSV de todos los periodos." : "Sin referencias para esta consulta.";
-  if(g && !rows.length) $("stats").textContent="Sin valores visibles. Revisa las exclusiones, la frecuencia mínima o el campo elegido.";
+  $("stats").textContent=g ? periodSummary(g,key)+" · CSV de todos los periodos." : "Sin referencias para esta consulta.";
+  if(g && !rows.length) $("stats").textContent+=" Revisa las exclusiones, la frecuencia mínima o el campo elegido.";
   if(key==="gap" && g) $("stats").textContent+=" Se resta el año de edición al de adición para cada obra.";
 
   const time=["added","published","gap"].includes(key);
@@ -172,7 +172,7 @@ function render() {
   updateResearch(g,key);
   if(!rows.length)return;
   $("title").textContent=$("column").textContent=fields[key];
-  $("caption").textContent="Frecuencias · "+quantity(rows.length,"valor","valores");
+  $("caption").textContent="Frecuencias · "+quantity(rows.length,...units[key]);
   $("rows").replaceChildren();
   let offset=0;
   function more() {

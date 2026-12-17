@@ -126,7 +126,7 @@ async function reapply(work,id,edit=false){
     if(state[key].some(id=>!available.has(id)))throw Error("Ya no está disponible un filtro de la consulta guardada.");
   }
   if((photo || $("reflection").value.trim()) &&
-      !window.confirm("¿Reemplazar la consulta, la foto en memoria y la reflexión actuales? Las composiciones guardadas se conservarán."))return;
+      !bridge.confirmAction("¿Reemplazar la consulta, la foto en memoria y la reflexión actuales? Las composiciones guardadas se conservarán.","Reemplazar"))return;
   let image;
   if(edit){
     if(!work.source?.startsWith("data:image/png;base64,"))throw Error("Foto de proyecto no válida.");
@@ -205,7 +205,7 @@ function showPair(){
         chosenWorks.set(id,updated);await listWorks();
       })),
       action("Eliminar",()=>safeShelf(async()=>{
-        if(!window.confirm("¿Eliminar de este perfil la composición «"+work.name+"» y su ficha?"))return;
+        if(!bridge.confirmAction("¿Eliminar de este perfil la composición «"+work.name+"» y su ficha?","Eliminar obra"))return;
         await bridge.archive("delete",id);marked.delete(id);showWall();await listWorks();
       })));
     article.append(image,caption);

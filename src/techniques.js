@@ -183,9 +183,13 @@ function poster(c,picture,list,kind,colors,density){
       });
     },1350,1180);
   }else{
-
+    const top=hasHeader()?164:0;
+    const cy=(2250+top)/2;
     stackLayers(c,false,picture,()=>{
-      c.translate(900,1150);
+      // Fit the outer baseline and its glyphs before applying user layer transforms.
+      const fit=(Math.min(900,2250-cy)-42)/1160;
+      c.translate(900,cy);
+      c.scale(fit,fit);
       c.rotate(angle());
       c.fillStyle=colors[2];c.beginPath();c.arc(0,0,576,0,2*Math.PI);c.fill();
       // Measure a complete line for each circle so the closing gap matches the others.
@@ -207,7 +211,7 @@ function poster(c,picture,list,kind,colors,density){
         });
         c.restore();
       }
-    },900,1150);
+    },900,cy);
   }
 }
 
@@ -329,7 +333,7 @@ function initTech(){
   $("previousPage").onclick=()=>{page--;showPage();};
   $("nextPage").onclick=()=>{page++;showPage();};
   $("seriesSave").onclick=async()=>{
-    try{await bridge.save("png",$("strip").toDataURL().split(",")[1],true);}
+    try{await bridge.save("png",$("strip").toDataURL().split(",")[1],true,"BR-Serie");}
     catch(e){$("photoStatus").textContent=e.message;}
   };
 }

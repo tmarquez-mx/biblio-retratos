@@ -4,9 +4,30 @@ async function decodePhoto(file){
   try{
     const img=new Image();
     img.src=url;
-    await img.decode();
+    try { await img.decode(); }
+    catch { throw Error("Comprueba que sea un archivo JPG, PNG o WebP válido."); }
     return img;
   }finally{URL.revokeObjectURL(url);}
+}
+
+// Refine uncertain boundaries on the small mask, keeping confident hair and skin.
+function refineEdges(mask,rgba){
+  const original=mask.slice();
+  for(let i=0;i<mask.length;i++){
+    const p=original[i];
+    if(p<=.05 || p>=.96)continue;
+    let sum=p*2,weight=2;
+    for(const j of [i-256,i+256,i-1,i+1]){
+      if(j<0 || j>=mask.length || Math.abs(i%256-j%256)>1)continue;
+      const diff=Math.abs(rgba[4*i]-rgba[4*j])+Math.abs(rgba[4*i+1]-rgba[4*j+1])+
+        Math.abs(rgba[4*i+2]-rgba[4*j+2]);
+      const w=1/(1+diff*diff/3600);
+      sum+=original[j]*w;weight+=w;
+    }
+    // Dampen weak halos while retaining a soft transition.
+    const v=sum/weight;
+    mask[i]=v<.5 ? v*(.45+1.1*v) : v;
+  }
 }
 
 async function isolate(img){
@@ -20,6 +41,7 @@ async function isolate(img){
   m.drawImage(img,0,0,256,256);
   const small=m.getImageData(0,0,256,256);
   const confidence=await bridge.personMask(small.data);
+  refineEdges(confidence,small.data);
   for(let i=0;i<confidence.length;i++){
     small.data[4*i]=confidence[i]*255;
     small.data[4*i+3]=255;
@@ -46,6 +68,7 @@ function backgroundDescription(){
 }
 async function applyBackground(){
   stopFilm();
+  $("photoStatus").textContent="";
   if(!originalPhoto)return;
   const generation=++photoGeneration;
   const input=originalPhoto;
@@ -61,10 +84,10 @@ async function applyBackground(){
       const result=await isolate(input);
       if(generation!==photoGeneration)return;
       cutPhoto=result;
-    }catch(e){
+    }catch{
       if(generation!==photoGeneration)return;
       toggle.checked=false;
-      $("backgroundStatus").textContent="Se conserva la foto original. "+e.message+" Puedes usar un PNG transparente.";
+      $("backgroundStatus").textContent="No se pudo separar el fondo. Se conserva la foto original. Puedes usar un PNG transparente.";
     }
   }
   photo=toggle.checked && cutPhoto ? cutPhoto : input;
@@ -79,9 +102,10 @@ function initBackground(){
   $("autoCut").onchange=applyBackground;
   $("saveCut").onclick=async()=>{
     if(!cutPhoto)return;
+    $("photoStatus").textContent="";
     try{
-      const saved=await bridge.save("png",cutPhoto.toDataURL().split(",")[1],true);
-      if(saved)$("backgroundStatus").textContent="Recorte PNG guardado.";
-    }catch(e){$("backgroundStatus").textContent=e.message;}
+      const saved=await bridge.save("png",cutPhoto.toDataURL().split(",")[1],true,"BR-Fotografia-sin-fondo");
+      $("backgroundStatus").textContent=saved?"Recorte PNG guardado.":"Guardado cancelado.";
+    }catch{$("backgroundStatus").textContent="No se pudo guardar el recorte. Revisa la carpeta de destino.";}
   };
 }

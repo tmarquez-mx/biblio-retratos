@@ -158,3 +158,43 @@ async function testLibraryStartup(){
   console.log("Seis escenarios de selección al iniciar Zotero correctos");
 }
 testLibraryStartup().catch(e=>{console.error(e);process.exitCode=1;});
+
+// Regression checks for the display layer, independent of a live Zotero profile.
+const vm=require("node:vm");
+const runFile=(name,context)=>vm.runInNewContext(fs.readFileSync(__dirname+"/src/"+name+".js","utf8"),context);
+const manifest=require("./src/manifest.json");
+const config=manifest.applications.zotero;
+assert.equal(config.update_url,"https://raw.githubusercontent.com/tmarquez-mx/biblio-retratos/main/updates.json");
+const release=require("./updates.json").addons[config.id].updates[0];
+assert.equal(release.update_link,"https://github.com/tmarquez-mx/biblio-retratos/releases/download/zotero-v"+release.version+"/Biblio-retratos-"+release.version+".xpi");
+assert.match(release.update_hash,/^sha256:[0-9a-f]{64}$/);
+assert.equal(release.applications.zotero.strict_max_version,config.strict_max_version);
+assert.match(sandbox.periodSummary({count:3,values:{author:[["Ana",2],["Juan",1]]},missing:{author:1}},"author"),
+  /3 referencias · 2 nombres distintos · 3 ocurrencias visibles · 1 referencia sin dato en origen/);
+assert.match(vector(1,"art","#111111"),/fill="#ffffff"/);
+assert.doesNotMatch(vector(1,"art","white"),/fill="#(?:d3d3d3|b7b7b7|a0a0a0|888888)"/);
+let options,dialog;
+const bootstrap={
+  Zotero:{getMainWindow:()=>({screen:{availWidth:1024,availHeight:720},
+    openDialog:(_url,_name,flags)=>{options=flags;}})},
+  Components:{interfaces:{nsIPromptService:{BUTTON_POS_0:1,BUTTON_POS_1:256,BUTTON_TITLE_IS_STRING:127,BUTTON_POS_1_DEFAULT:16777216}}},
+  Services:{prompt:{confirmEx(...args){dialog=args;return 1;}}}
+};
+runFile("bootstrap",bootstrap);
+bootstrap.openPanel();
+assert.match(options,/width=972,height=648/);
+assert.equal(bootstrap.confirmAction("¿Eliminar?","Eliminar"),false);
+assert.equal(dialog[1],"Biblio-retratos");
+assert.equal(dialog[5],"Cancelar");
+assert.ok(dialog[3]&16777216);
+assert.equal(bootstrap.pngName("BR-Fotografia-sin-fondo"),"BR-Fotografia-sin-fondo.png");
+assert.equal(bootstrap.pngName("Año: 01.png"),"Año_ 01.png");
+const bg={};
+runFile("background",bg);
+const mask=new Float32Array(256*256);
+mask[255]=.3;mask[256]=1;mask[257]=.99;
+bg.refineEdges(mask,new Uint8ClampedArray(mask.length*4));
+assert.ok(mask[255]<.10);
+assert.equal(mask[256],1);
+assert.ok(mask[257]>.98);
+console.log("Actualizaciones, recuentos visibles, contraste, ventana, confirmación y máscara correctos");

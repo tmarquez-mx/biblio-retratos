@@ -23,9 +23,20 @@ function startup({id, rootURI, version}) {
 function openPanel() {
   if (panel && !panel.closed) return panel.focus();
   const win = Zotero.getMainWindow();
+  // Available dimensions are already in logical pixels on Retina and Windows.
+  const width=Math.min(1160,Math.floor((win.screen.availWidth || 1300)*.95));
+  const height=Math.min(760,Math.floor((win.screen.availHeight || 900)*.90));
   panel = win.openDialog("chrome://biblioretratos/content/index.xhtml",
-    "biblioretratos", "chrome,centerscreen,resizable,width=1160,height=760,dialog=no",
-    {readLibrary, save, choosePhoto, personMask, archive,version:brVersion});
+    "biblioretratos", `chrome,centerscreen,resizable,width=${width},height=${height},dialog=no`,
+    {readLibrary, save, choosePhoto, personMask, archive, confirmAction, version:brVersion});
+}
+
+function confirmAction(message,action) {
+  const p=Components.interfaces.nsIPromptService;
+  const flags=p.BUTTON_POS_0*p.BUTTON_TITLE_IS_STRING |
+    p.BUTTON_POS_1*p.BUTTON_TITLE_IS_STRING | p.BUTTON_POS_1_DEFAULT;
+  return Services.prompt.confirmEx(panel,"Biblio-retratos",message,flags,
+    action,"Cancelar",null,null,{value:false})===0;
 }
 
 async function readLibrary() {
@@ -91,7 +102,8 @@ async function save(format, content, portrait=false, name="") {
   const {FilePicker} = ChromeUtils.importESModule("chrome://zotero/content/modules/filePicker.mjs");
   const fp = new FilePicker();
   fp.init(panel, "Guardar Biblio-retratos", fp.modeSave);
-  fp.defaultString = name && format==="png" ? pngName(name) : (portrait ? "Mi-biblio-retrato." : "Biblio-retratos.") + format;
+  const stem=portrait ? "BR-Retrato" : ["png","svg","pdf"].includes(format) ? "BR-Grafica" : "Biblio-retratos";
+  fp.defaultString = name && format==="png" ? pngName(name) : stem+"."+format;
   fp.defaultExtension = format;
   fp.appendFilter(format.toUpperCase(), "*." + format);
   if (await fp.show() === fp.returnCancel) return false;

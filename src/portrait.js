@@ -31,6 +31,9 @@ function stackLayers(c,photoFirst,drawPhoto,drawText,cx=900,cy=1125){
   function textLayer(){
     if(part==="photo")return;
     c.save();c.globalAlpha=+$("textOpacity").value/100;
+    if($("technique").value==="rings" && hasHeader() && (!part || part==="all")){
+      c.beginPath();c.rect(0,164,1800,2086);c.clip();
+    }
     // Ink portraits scale their source mask before sampling the letters.
     const scale=inkTechnique()?1:+$("textZoom").value/100;
     c.translate(cx+6*+$("tx").value,cy+8*+$("ty").value);
@@ -43,10 +46,10 @@ function stackLayers(c,photoFirst,drawPhoto,drawText,cx=900,cy=1125){
 }
 // Coordinates in a 4:5 print canvas. Photo anchors are center-bottom.
 const layouts = [
-  {label:"Derecha",photo:[1490,2250,2090],art:[55,365,1000,1470]},
+  {label:"Derecha",photo:[1490,2250,2060],art:[55,365,1000,1470]},
   {label:"Centro",photo:[900,2250,2070],art:[95,1290,1610,900]},
   {label:"Abajo",photo:[900,2250,1310],art:[80,180,1640,930]},
-  {label:"Izquierda",photo:[310,2250,2090],art:[745,365,1000,1470]}
+  {label:"Izquierda",photo:[310,2250,2060],art:[745,365,1000,1470]}
 ];
 let photo=null,layout=0,art={},portraitData,photoGeneration=0;
 
@@ -90,9 +93,17 @@ function compose(canvas,i,preview,info=portraitData,chart=$("plot"),cache=art) {
   c.save();
   paperContext(c,"white");
   let [x,y,w,h]=p.art;
-  const [cx,bottom,high]=p.photo;
-  const ratio=Math.min(high/photo.height, (i===1||i===2?1800:1480)/photo.width)
-    *(preview?1:+$("zoom").value/100);
+  const [anchor,bottom,high]=p.photo;
+  const side=i===0 || i===3;
+  // Keep the whole source in the initial side frame. Zoom and drag remain unrestricted.
+  const fit=Math.min(high/photo.height,(side?1080:1800)/photo.width);
+  const inset=photo.width*fit/2;
+  const cx=Math.max(inset,Math.min(1800-inset,anchor));
+  if(side){
+    w=Math.floor(Math.min(w,1800-2*inset-90));
+    if(i===3)x=1800-55-w;
+  }
+  const ratio=fit*(preview?1:+$("zoom").value/100);
   const pw=photo.width*ratio,ph=photo.height*ratio;
   const drawPhoto=()=>{
     c.save();
@@ -137,10 +148,13 @@ function compose(canvas,i,preview,info=portraitData,chart=$("plot"),cache=art) {
   signature(c,info.title);
   c.restore();
 }
+function hasHeader(){
+  return $("legend").checked || !!$("signature").value.trim();
+}
 function signature(c,title) {
   if(c.canvas.dataset.part && c.canvas.dataset.part!=="all")return;
   const name=$("signature").value.trim();
-  if(name || $("legend").checked) {
+  if(hasHeader()) {
     if(bgValue("art")!=="transparent"){c.fillStyle="rgba(255,255,255,.92)";c.fillRect(0,0,1800,164);}
     c.textAlign="center"; c.fillStyle="#151515";
     if(name) { c.font="62px Georgia"; c.fillText(name,900,78,1680); }
@@ -197,22 +211,30 @@ function centerPhoto() {
   paintStudio();
 }
 async function choose() {
+  const generation=photoGeneration;
+  let img;
   try {
     const file=await bridge.choosePhoto();
     if(!file)return;
-    const generation=photoGeneration;
-    const img=await decodePhoto(file);
+    img=await decodePhoto(file);
+  } catch(e) {
     if(generation!==photoGeneration)return;
-    projectParent=null;
-    $("withPhoto").checked=false;
-    originalPhoto=img;
-    startEdits();
-    cutPhoto=null;
-    $("saveCut").hidden=true;
-    $("remove").disabled=false;
-    $("photoStatus").textContent="";
-    await applyBackground();
-  } catch(e) { $("photoStatus").textContent="No se pudo cargar la foto. "+e.message; }
+    $("backgroundStatus").textContent="";
+    const reason=/^(Comprueba que|Selecciona una imagen|Elige una imagen)/.test(e.message)
+      ? e.message : "Comprueba el formato y el acceso al archivo.";
+    $("photoStatus").textContent="No se pudo cargar la foto. "+reason+
+      (originalPhoto?" Se conserva la foto anterior.":"");
+    return;
+  }
+  if(generation!==photoGeneration)return;
+  projectParent=null;
+  $("withPhoto").checked=false;
+  originalPhoto=img;
+  startEdits();
+  cutPhoto=null;
+  $("saveCut").hidden=true;
+  $("remove").disabled=false;
+  await applyBackground();
 }
 function clearPhoto() {
   stopFilm();
@@ -223,6 +245,7 @@ function clearPhoto() {
   $("withPhoto").checked=false;
   $("exportMsg").textContent="";
   originalLayers={};
+  setLayers();
   photoGeneration++;
   originalPhoto=cutPhoto=null;
   $("backgroundStatus").textContent="";

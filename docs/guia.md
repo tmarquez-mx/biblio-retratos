@@ -1,8 +1,8 @@
 # Biblio-retratos para Zotero 10
 
-Versión de prueba 0.5.1, basada en [Biblio-retratos. Visualizando identidades académicas](https://github.com/tmarquez-mx/biblio-retratos) y en la maqueta de la fase 2. Implementación independiente en JavaScript.
+Versión de prueba 0.5.2, basada en [Biblio-retratos. Visualizando identidades académicas](https://github.com/tmarquez-mx/biblio-retratos) y en la maqueta de la fase 2. Implementación independiente en JavaScript.
 
-[Descargar Biblio-retratos 0.5.1 para Zotero 10](https://github.com/tmarquez-mx/biblio-retratos/releases/download/zotero-v0.5.1/Biblio-retratos-0.5.1.xpi)
+[Descargar Biblio-retratos 0.5.2 para Zotero 10](https://github.com/tmarquez-mx/biblio-retratos/releases/download/zotero-v0.5.2/Biblio-retratos-0.5.2.xpi)
 
 ## Trayectorias y exposiciones
 
@@ -40,10 +40,10 @@ Las miniaturas se generan en memoria desde las obras existentes y se presentan e
 ## Instalación en macOS
 
 1. En Zotero abre **Herramientas → Plugins** (o **Complementos**).
-2. En el engrane elige la opción para instalar desde un archivo y selecciona **Biblio-retratos-0.5.1.xpi**. Confirma la instalación.
+2. En el engrane elige la opción para instalar desde un archivo y selecciona **Biblio-retratos-0.5.2.xpi**. Confirma la instalación.
 3. Selecciona una biblioteca y abre **Herramientas → Biblio-retratos…**. Si cambias de biblioteca o modificas registros, usa **Actualizar biblioteca**. Esto restablece los filtros.
 
-La instalación y las actualizaciones son manuales. El manifiesto usa un dominio reservado .invalid para el campo obligatorio de actualización. Puedes desactivar o eliminar el complemento desde el administrador de plugins.
+Si usas la versión 0.5.1 o una anterior, instala la 0.5.2 manualmente. A partir de esta versión, Zotero puede buscar actualizaciones según tus preferencias. El canal de actualizaciones utiliza [el manifiesto del repositorio](../updates.json). Puedes desactivar o eliminar el complemento desde el administrador de plugins.
 
 ## Primera composición
 
@@ -99,4 +99,4 @@ Desde la raíz del repositorio ejecuta `node test.js` para probar los cálculos 
 
 
 
-La versión 0.5.1 espera hasta un segundo si Zotero todavía no ha seleccionado una biblioteca al abrir el complemento.
+Probada con Zotero 10.0.10 en macOS y Windows 11 mediante Parallels al 200 % de escala. La ventana se adapta al espacio disponible. El compositor reserva el encabezado en Anillos de lectura y ajusta el encuadre lateral de la composición clásica. Revisa el contorno del cabello y los hombros antes de guardar un recorte automático.

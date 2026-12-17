@@ -145,7 +145,7 @@ function cardText(date=new Date().toISOString(), portrait=false){
     "Universo · "+data.rows.length+" referencias bibliográficas regulares, sin adjuntos, notas ni papelera. Tras los filtros de colección, tipo y fecha · "+groups.reduce((n,p)=>n+p.count,0)+".",
     "Tipos · "+(selected("types").join(", ")||"Todos"),
     "Adición · "+(v.from||"inicio")+" a "+(v.to||"fin")+" · "+(v.step==="0"?"sin agrupar":v.step==="1"?"anual":"cada "+(v.step==="-1"?v.years:v.step)+" años")+" · Selección "+g.label,
-    fields[activeKey]+" · "+v.mode+" · "+g.count+" registros · "+g.values[activeKey].length+" valores visibles",
+    fields[activeKey]+" · "+v.mode+" · "+periodSummary(g,activeKey),
     "Frecuencia mínima · "+v.minimum,
     "Omitidos · "+([v.skipPersonal&&"nombres en dos campos",v.skipSingle&&"nombres de un campo",v.manual&&"etiquetas automáticas",...excludedAuthors].filter(Boolean).join(", ")||"Ninguno"),
     "Equivalencias · "+(aliases.map(a=>fields[a.kind]+" "+a.names.join(" / ")+" → "+a.target).join(" · ")||"Ninguna"),

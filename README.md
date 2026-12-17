@@ -3,7 +3,7 @@
   <h1>Biblio-retratos</h1>
   <p><strong>Visualizando identidades académicas</strong></p>
   <p>Una extensión de Zotero 10 para explorar tu biblioteca y componer retratos con las palabras que la habitan.</p>
-  <p><a href="https://github.com/tmarquez-mx/biblio-retratos/releases/download/zotero-v0.5.1/Biblio-retratos-0.5.1.xpi"><strong>Descargar el complemento · 0.5.1</strong></a>　 /　 <a href="docs/guia.md">Guía de uso</a>　 /　 <a href="README-anterior.md">README original</a></p>
+  <p><a href="https://github.com/tmarquez-mx/biblio-retratos/releases/download/zotero-v0.5.2/Biblio-retratos-0.5.2.xpi"><strong>Descargar el complemento · 0.5.2</strong></a>　 /　 <a href="docs/guia.md">Guía de uso</a>　 /　 <a href="README-anterior.md">README original</a></p>
 </div>
 
 <p align="center">
@@ -23,14 +23,16 @@ Para empezar, elige una colección, una fotografía y una pregunta. Puedes hacer
 
 ## Instalación y primer retrato
 
-1. Descarga [Biblio-retratos-0.5.1.xpi](https://github.com/tmarquez-mx/biblio-retratos/releases/download/zotero-v0.5.1/Biblio-retratos-0.5.1.xpi) y conserva la extensión `.xpi`.
+1. Descarga [Biblio-retratos-0.5.2.xpi](https://github.com/tmarquez-mx/biblio-retratos/releases/download/zotero-v0.5.2/Biblio-retratos-0.5.2.xpi) y conserva la extensión `.xpi`.
 2. En Zotero 10, abre **Herramientas → Plugins** o **Complementos**. En el engrane elige **Instalar desde archivo**, selecciona el archivo y confirma.
 3. Selecciona una biblioteca y abre **Herramientas → Biblio-retratos…**.
 4. En **Mi galería → Demostración**, abre *La risa y la palabra* y pulsa **Probar con mi biblioteca**. Verás los nombres de tu consulta en la composición. Puedes sustituir la foto y ajustar las capas.
 
-> **Versión de prueba 0.5.1** · Probada en macOS con Zotero 10.0.10. La validación en Windows sigue pendiente. Esta versión espera hasta un segundo cuando Zotero aún está seleccionando la biblioteca al iniciar. [Notas de la versión](https://github.com/tmarquez-mx/biblio-retratos/releases/tag/zotero-v0.5.1)
+> **Versión de prueba 0.5.2** · Probada con Zotero 10.0.10 en macOS y Windows 11 mediante Parallels al 200 % de escala. Si usas la versión 0.5.1 o una anterior, instala la 0.5.2 manualmente. A partir de esta versión, Zotero puede buscar actualizaciones según tus preferencias. [Notas de la versión](https://github.com/tmarquez-mx/biblio-retratos/releases/tag/zotero-v0.5.2)
 
 ## 01　Explora los datos
+
+El resumen distingue las referencias, los valores distintos, las ocurrencias visibles y las referencias sin dato en origen. En autoría, cada nombre se cuenta una sola vez por obra. Varias formas de un nombre pueden corresponder a la misma persona.
 
 Elige entre siete campos de análisis y delimita el periodo de adición. En **Autoría** puedes agrupar variantes de un nombre y excluir autores de la visualización sin editar las referencias. Consulta las frecuencias en la tabla o expórtalas a CSV.
 
